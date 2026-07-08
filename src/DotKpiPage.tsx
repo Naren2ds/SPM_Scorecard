@@ -7,6 +7,7 @@ import {
   validateRows,
 } from "./scoring";
 import { parseSupplierRowsFromCsv, toCsv } from "./csv";
+import { DOT_WORKBOOK_ROWS } from "./dotWorkbookData";
 import type {
   CohortLevel,
   KpiConfig,
@@ -131,6 +132,129 @@ const strongSample = (): SupplierKpiInputRow[] => [
     totalDeliveredPoLines: "1990",
     x1DelayedOver30Days: "10",
     x2EarlyOver30Days: "1",
+  },
+];
+
+const mixedSample = (): SupplierKpiInputRow[] => [
+  // Very weak (~42%)
+  {
+    ...emptyRow("mix-a"),
+    supplier: "Supplier A",
+    parentSupplier: "Northstar Foods",
+    zone: "North",
+    country: "US",
+    onTimePoLines: "210",
+    totalDeliveredPoLines: "500",
+    x1DelayedOver30Days: "45",
+    x2EarlyOver30Days: "8",
+  },
+  // Weak (~58%)
+  {
+    ...emptyRow("mix-b"),
+    supplier: "Supplier B",
+    parentSupplier: "Northstar Foods",
+    zone: "North",
+    country: "CA",
+    onTimePoLines: "290",
+    totalDeliveredPoLines: "500",
+    x1DelayedOver30Days: "30",
+    x2EarlyOver30Days: "5",
+  },
+  // Below floor (~67%)
+  {
+    ...emptyRow("mix-c"),
+    supplier: "Supplier C",
+    parentSupplier: "Harvest Group",
+    zone: "South",
+    country: "MX",
+    onTimePoLines: "670",
+    totalDeliveredPoLines: "1000",
+    x1DelayedOver30Days: "20",
+    x2EarlyOver30Days: "4",
+  },
+  // Near floor (~73%)
+  {
+    ...emptyRow("mix-d"),
+    supplier: "Supplier D",
+    parentSupplier: "Harvest Group",
+    zone: "South",
+    country: "BR",
+    onTimePoLines: "730",
+    totalDeliveredPoLines: "1000",
+    x1DelayedOver30Days: "15",
+    x2EarlyOver30Days: "3",
+  },
+  // At floor (~82%)
+  {
+    ...emptyRow("mix-e"),
+    supplier: "Supplier E",
+    parentSupplier: "Summit Supply",
+    zone: "West",
+    country: "CO",
+    onTimePoLines: "820",
+    totalDeliveredPoLines: "1000",
+    x1DelayedOver30Days: "10",
+    x2EarlyOver30Days: "2",
+  },
+  // Mid-range (~85%)
+  {
+    ...emptyRow("mix-f"),
+    supplier: "Supplier F",
+    parentSupplier: "Summit Supply",
+    zone: "West",
+    country: "CL",
+    onTimePoLines: "850",
+    totalDeliveredPoLines: "1000",
+    x1DelayedOver30Days: "8",
+    x2EarlyOver30Days: "2",
+  },
+  // Near target (~88%)
+  {
+    ...emptyRow("mix-g"),
+    supplier: "Supplier G",
+    parentSupplier: "Apex Logistics",
+    zone: "East",
+    country: "DE",
+    onTimePoLines: "880",
+    totalDeliveredPoLines: "1000",
+    x1DelayedOver30Days: "6",
+    x2EarlyOver30Days: "2",
+  },
+  // Above target (~93%)
+  {
+    ...emptyRow("mix-h"),
+    supplier: "Supplier H",
+    parentSupplier: "Apex Logistics",
+    zone: "East",
+    country: "FR",
+    onTimePoLines: "930",
+    totalDeliveredPoLines: "1000",
+    x1DelayedOver30Days: "4",
+    x2EarlyOver30Days: "1",
+  },
+  // Strong (~97%)
+  {
+    ...emptyRow("mix-i"),
+    supplier: "Supplier I",
+    parentSupplier: "Global Brew Co",
+    zone: "Europe",
+    country: "BE",
+    onTimePoLines: "970",
+    totalDeliveredPoLines: "1000",
+    x1DelayedOver30Days: "2",
+    x2EarlyOver30Days: "1",
+  },
+  // Excellent (~99%)
+  {
+    ...emptyRow("mix-j"),
+    supplier: "Supplier J",
+    parentSupplier: "Global Brew Co",
+    zone: "Europe",
+    country: "NL",
+    onTimePoLines: "990",
+    totalDeliveredPoLines: "1000",
+    x1DelayedOver30Days: "1",
+    x2EarlyOver30Days: "0",
   },
 ];
 
@@ -269,14 +393,14 @@ const rollupExportRows = (rows: RollupRow[], label: string) => [
 ];
 
 function DotKpiPage() {
-  const [rows, setRows] = useState<SupplierKpiInputRow[]>(weakSample);
+  const [rows, setRows] = useState<SupplierKpiInputRow[]>(mixedSample);
   const [uploadMessage, setUploadMessage] = useState("");
   const [config, setConfig] = useState<KpiConfig>({
     maxScore: 15,
     criticalFloor: 0.7,
     target: 0.85,
     cohortLevel: "Supplier",
-    formulaMode: "percentileAbsolute",
+    formulaMode: "softStretch",
   });
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -357,7 +481,7 @@ function DotKpiPage() {
       ["Max Score", config.maxScore],
       ["Critical Floor %", percent(config.criticalFloor, 2)],
       ["Target %", percent(config.target, 2)],
-      ["Formula Mode", "Scoring Percentile x Attainment x Max Score"],
+      ["Formula Mode", config.formulaMode === "softStretch" ? "Softer Percentile Stretch" : "Strict Percentile x Attainment"],
       [],
       ["Supplier Level Results"],
       ...supplierExportRows(supplierScores),
@@ -385,6 +509,12 @@ function DotKpiPage() {
           <h1>DOT Percentile Scoring</h1>
         </div>
         <div className="header-actions">
+          <button type="button" onClick={() => setRows(DOT_WORKBOOK_ROWS)}>
+            Load DOT_KPI
+          </button>
+          <button type="button" onClick={() => setRows(mixedSample())}>
+            Load Mixed Sample
+          </button>
           <button type="button" onClick={() => setRows(weakSample())}>
             Load Weak Sample
           </button>
@@ -460,10 +590,17 @@ function DotKpiPage() {
           </label>
           <label>
             <span>Formula Mode</span>
-            <select value={config.formulaMode} disabled>
-              <option value="percentileAbsolute">
-                Rank Floor Percentile x Absolute Attainment
-              </option>
+            <select
+              value={config.formulaMode}
+              onChange={(event) =>
+                setConfig((currentConfig) => ({
+                  ...currentConfig,
+                  formulaMode: event.target.value as "softStretch" | "strict",
+                }))
+              }
+            >
+              <option value="softStretch">Softer Percentile Stretch</option>
+              <option value="strict">Strict Percentile &times; Attainment</option>
             </select>
           </label>
 
@@ -577,16 +714,65 @@ function DotKpiPage() {
         </section>
       </section>
 
-      <details className="formula-panel">
+      <details className="formula-panel collapsible-section" open>
         <summary>How DOT Earned Score Is Calculated</summary>
+        <div className="formula-ribbon" aria-label="DOT formula summary">
+          <div>
+            <span>1. DOT Used</span>
+            <strong>
+              On-Time PO Lines / (Total Delivered PO Lines + 0.99 x X1 + 0.10 x X2)
+            </strong>
+          </div>
+          <div>
+            <span>2. Percentile (Descending)</span>
+            <strong>
+              Percentile = (N &minus; Rank) / (N &minus; 1). Rank 1 = best = 100th percentile.
+            </strong>
+          </div>
+          <div>
+            <span>3. Softer Stretch (default)</span>
+            <strong>Max Score &times; Attainment &times; (70% + 30% &times; Percentile)</strong>
+          </div>
+          <div>
+            <span>4. Strict Mode</span>
+            <strong>Max Score &times; Percentile &times; Attainment</strong>
+          </div>
+          <div>
+            <span>5. Earned Score ({config.formulaMode === "softStretch" ? "Softer Stretch" : "Strict"})</span>
+            <strong>
+              {config.formulaMode === "softStretch"
+                ? `${numeric(config.maxScore, 2)} × Attainment × (70% + 30% × Percentile)`
+                : `${numeric(config.maxScore, 2)} × Percentile × Attainment`}
+            </strong>
+          </div>
+        </div>
+        <div className="formula-callout">
+          <strong>Selected formula:</strong>{" "}
+          {config.formulaMode === "softStretch"
+            ? `Softer Percentile Stretch — Earned Score = Max Score × Attainment × (70% + 30% × Percentile)`
+            : `Strict Percentile × Attainment — Earned Score = Max Score × Percentile × Attainment`}
+        </div>
+        <details className="formula-details">
+          <summary>Show short explanation</summary>
+          <ul>
+            <li><strong>Raw DOT values are preferred.</strong> DOT % Override is used only when raw PO-line fields are not available.</li>
+            <li><strong>Rank valid suppliers within the selected cohort.</strong> Rank 1 is best. Percentile = (N &minus; Rank) / (N &minus; 1). Worst supplier scores 0%, best scores 100%.</li>
+            <li><strong>Attainment = (DOT &minus; Critical Floor) / (Target &minus; Critical Floor).</strong> Capped 0&ndash;1. Below floor = 0.</li>
+            <li><strong>Softer Stretch:</strong> Max &times; Attainment &times; (0.7 + 0.3 &times; Percentile). Even the lowest-ranked supplier keeps 70% of attainment value.</li>
+            <li><strong>Strict:</strong> Max &times; Percentile &times; Attainment. Rank matters fully — last place gets near-zero regardless of absolute DOT.</li>
+            <li><strong>Not Applicable and invalid DOT rows are excluded.</strong> They are not treated as zero performance.</li>
+          </ul>
+        </details>
+      </details>
+
+      <details className="formula-panel collapsible-section" open>
+        <summary>Why This Method Is Needed</summary>
         <ol>
-          <li>Calculate DOT from raw values: On-Time PO Lines / (Total Delivered PO Lines + 0.99 x X1 + 0.10 x X2).</li>
-          <li>If KPI Applicability is Not Applicable, exclude that supplier from scoring and rollups.</li>
-          <li>Rank valid suppliers within the selected cohort. Rank 1 is best.</li>
-          <li>Calculate Scoring Percentile = (N - Rank + 1) / N, so the last valid supplier gets the least nonzero relative score.</li>
-          <li>Calculate Attainment = (DOT - Critical Floor) / (Target - Critical Floor), capped between 0 and 1.</li>
-          <li>Calculate Earned Score = Scoring Percentile x Attainment x Max Score.</li>
-          <li>For Zone and Parent rollups, aggregate raw On-Time, Total Delivered, X1, and X2 first, then recalculate DOT.</li>
+          <li>Threshold scoring can hide differences between suppliers that are both above or below the same bucket.</li>
+          <li>Pure percentile can reward weak performance when every supplier in the cohort is weak.</li>
+          <li>The attainment gate prevents below-floor DOT from receiving score just because it ranks well.</li>
+          <li>Raw PO-line aggregation keeps high-volume and low-volume suppliers from being averaged incorrectly in rollups.</li>
+          <li>Every score traces back to DOT, percentile, floor, target, attainment, and earned score.</li>
         </ol>
       </details>
 

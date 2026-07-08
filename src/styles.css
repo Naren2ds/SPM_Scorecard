@@ -83,10 +83,28 @@ button:focus {
 
 .top-bar {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 20px;
+  flex-direction: column;
+  gap: 12px;
   padding: 10px 0 18px;
+}
+
+.top-bar-main {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.top-bar-left {
+  flex: 0 0 auto;
+}
+
+.top-bar-right {
+  flex: 1 1 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
 }
 
 .kpi-tabs {
@@ -119,6 +137,16 @@ button:focus {
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0;
+}
+
+.kpi-definition {
+  margin: 0;
+  font-size: 1.05rem;
+  color: var(--text-secondary, #555);
+  line-height: 1.6;
+  text-align: left;
+  width: 100%;
+  max-width: 80ch;
 }
 
 h1,
@@ -411,6 +439,41 @@ h2 {
   font-size: 0.84rem;
 }
 
+/* Quartile auto-fill block */
+.quartile-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.quartile-btn {
+  width: 100%;
+  background: var(--teal-dark, #0d6e6e);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 7px 12px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.quartile-btn:hover {
+  background: var(--teal, #1a8a8a);
+}
+
+.quartile-note {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--teal-dark, #0d6e6e);
+  background: #eaf6f6;
+  border-left: 3px solid var(--teal, #1a8a8a);
+  padding: 5px 8px;
+  border-radius: 0 4px 4px 0;
+  line-height: 1.45;
+}
+
 .compact-callout p {
   margin: 0 0 6px;
 }
@@ -609,6 +672,28 @@ h2 {
   letter-spacing: 0;
 }
 
+.rollup-comment {
+  margin: 0 0 10px;
+  border-left: 4px solid var(--teal);
+  background: #f6faf4;
+  color: #344250;
+  padding: 10px 12px;
+  line-height: 1.45;
+}
+
+.rollup-comment strong {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--teal-dark);
+  font-size: 0.84rem;
+  text-transform: uppercase;
+}
+
+.rollup-comment p {
+  margin: 0;
+  font-size: 0.88rem;
+}
+
 .level-badge {
   display: inline-grid;
   place-items: center;
@@ -684,6 +769,66 @@ h2 {
   padding: 24px;
   text-align: center;
   font-weight: 700;
+}
+
+.sust-single-results-table {
+  min-width: 1600px;
+}
+
+.sust-single-results-table th,
+.sust-single-results-table td {
+  min-width: 90px;
+}
+
+.sust-single-results-table th:first-child,
+.sust-single-results-table td:first-child {
+  min-width: 160px;
+}
+
+.sust-single-results-table th:last-child,
+.sust-single-results-table td:last-child {
+  min-width: 380px;
+  max-width: 520px;
+}
+
+.sustainability-results-table {
+  min-width: 3600px;
+}
+
+.sustainability-results-table th,
+.sustainability-results-table td {
+  min-width: 90px;
+}
+
+.sustainability-results-table th:first-child,
+.sustainability-results-table td:first-child {
+  min-width: 160px;
+}
+
+.sustainability-results-table th:last-child,
+.sustainability-results-table td:last-child {
+  min-width: 420px;
+  max-width: 540px;
+}
+
+.sustainability-rollup-table {
+  min-width: 3800px;
+}
+
+.sustainability-rollup-table th,
+.sustainability-rollup-table td {
+  min-width: 90px;
+}
+
+.sustainability-rollup-table th:first-child,
+.sustainability-rollup-table td:first-child {
+  min-width: 200px;
+}
+
+.sustainability-rollup-table th:last-child,
+.sustainability-rollup-table td:last-child {
+  min-width: 380px;
+  max-width: 500px;
 }
 
 @media (max-width: 980px) {

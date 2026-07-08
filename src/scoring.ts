@@ -1,5 +1,6 @@
 import type {
   CohortLevel,
+  FormulaMode,
   KpiConfig,
   PercentileRank,
   RawDotValues,
@@ -291,7 +292,7 @@ export function calculatePercentileRanks(
     const startRank = cursor + 1;
     const endRank = end;
     const averageRank = (startRank + endRank) / 2;
-    const percentile = (count - averageRank + 1) / count;
+    const percentile = (count - averageRank) / (count - 1);
 
     for (let index = cursor; index < end; index += 1) {
       result.set(sorted[index].id, {
@@ -327,7 +328,11 @@ export function calculateEarnedScore(
   maxScore: number,
   percentile: number,
   attainment: number,
+  formulaMode: FormulaMode = "softStretch",
 ): number {
+  if (formulaMode === "softStretch") {
+    return maxScore * attainment * (0.7 + 0.3 * percentile);
+  }
   return maxScore * percentile * attainment;
 }
 
@@ -485,7 +490,7 @@ export function scoreSupplierRows(
     const earnedScore =
       percentile === null
         ? null
-        : calculateEarnedScore(config.maxScore, percentile, attainmentFactor);
+        : calculateEarnedScore(config.maxScore, percentile, attainmentFactor, config.formulaMode);
     const narrative = rank
       ? scoreNarrative(row.normalizedDot, config.criticalFloor, config.target, rank.note)
       : {
@@ -706,7 +711,7 @@ const scoreRollups = (
     const earnedScore =
       percentile === null
         ? null
-        : calculateEarnedScore(config.maxScore, percentile, attainmentFactor);
+        : calculateEarnedScore(config.maxScore, percentile, attainmentFactor, config.formulaMode);
     const narrative = rank
       ? scoreNarrative(
           seed.normalizedDot,

@@ -221,6 +221,23 @@ const formatRank = (value: number | null) =>
 
 const displayText = (value: string, fallback: string) => value.trim() || fallback;
 
+const rollupAggregationComment = (
+  <>
+    Zone and Parent Supplier rollups first group the supplier rows by the selected level.
+    If every contributing supplier has raw document counts, the app sums Completed
+    Documents and Required Documents, then calculates Compliance % as total completed
+    divided by total required. If raw counts are not available for all suppliers, the
+    rollup uses a simple average of each supplier's Compliance % Used and marks the
+    result as a proxy calculation; in that case Calculated Compliance % stays blank
+    because there is no true count-based rollup. Compliance % Used is the final
+    percentage passed into ranking and scoring: it equals Calculated Compliance %
+    when raw counts exist, otherwise it is the average of the valid supplier-level
+    Compliance % Used values. For example, a rollup can show Calculated Compliance %
+    as blank but Compliance % Used as 82.07% when the 82.07% came from averaging the
+    contributing suppliers' valid compliance percentages.
+  </>
+);
+
 const supplierExportRows = (rows: ScoredComplianceRow[]) => [
   [
     "Supplier",
@@ -728,6 +745,10 @@ function ComplianceKpiPage() {
                 <span className="level-badge">2</span>
                 <h3>Zone Level Rollup</h3>
               </summary>
+              <div className="rollup-comment" role="note">
+                <strong>Aggregation comment</strong>
+                <p>{rollupAggregationComment}</p>
+              </div>
               <RollupResults rows={zoneRollup} label="Zone" />
             </details>
 

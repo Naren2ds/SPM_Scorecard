@@ -1,6 +1,6 @@
 export type CohortLevel = "Supplier" | "Parent" | "Zone";
 
-export type FormulaMode = "percentileAbsolute";
+export type FormulaMode = "softStretch" | "strict";
 
 export type KpiApplicability = "Applicable" | "Not Applicable";
 

@@ -745,8 +745,8 @@ function QualityKpiPage() {
         </section>
       </section>
 
-      <details className="formula-panel">
-        <summary>How Supplier Assessment Earned Score Is Calculated</summary>
+      <details className="formula-panel collapsible-section" open>
+        <summary>How Quality KPI Earned Score Is Calculated</summary>
         <div className="formula-ribbon" aria-label="Supplier assessment formula summary">
           <div>
             <span>1. Health Index</span>
@@ -757,9 +757,9 @@ function QualityKpiPage() {
             </strong>
           </div>
           <div>
-            <span>2. Attainment</span>
+            <span>2. Percentile + Attainment</span>
             <strong>
-              (Health Index - Floor) / (Target Health - Floor), capped 0 to 1
+              Percentile ranks peers; Attainment = (Health Index - Floor) / (Target - Floor)
             </strong>
           </div>
           <div>
@@ -783,6 +783,7 @@ function QualityKpiPage() {
           <summary>Show short explanation</summary>
           <ul>
             <li><strong>Green / Yellow / Red are converted into a numeric health score.</strong> N/A and blank are excluded from the valid denominator.</li>
+            <li><strong>Rank valid suppliers within the selected cohort.</strong> Highest Assessment Health Index gets Rank 1 and the strongest percentile.</li>
             <li><strong>Floor and Target apply to the Health Index.</strong> They decide whether performance is too low, partial, or at target.</li>
             <li><strong>Softer formula prevents a zero caused only by last percentile.</strong> If Percentile = 0% and Attainment is positive, 70% of the attainment-adjusted score is still protected.</li>
             <li><strong>Supplier calculation happens first at the granular row level.</strong> Parent and Zone then aggregate counts, not supplier health percentages.</li>

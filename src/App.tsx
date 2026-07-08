@@ -2,8 +2,9 @@ import { useState } from "react";
 import ComplianceKpiPage from "./ComplianceKpiPage";
 import DotKpiPage from "./DotKpiPage";
 import QualityKpiPage from "./QualityKpiPage";
+import SustainabilityKpiScoringPage from "./SustainabilityKpiScoringPage";
 
-type KpiTab = "dot" | "quality" | "compliance";
+type KpiTab = "dot" | "quality" | "compliance" | "co2" | "maturity" | "eclipse";
 
 function App() {
   const [activeKpi, setActiveKpi] = useState<KpiTab>("dot");
@@ -23,20 +24,44 @@ function App() {
           className={activeKpi === "quality" ? "active" : ""}
           onClick={() => setActiveKpi("quality")}
         >
-          Quality KPI
+          Supplier Assessment KPI
         </button>
         <button
           type="button"
           className={activeKpi === "compliance" ? "active" : ""}
           onClick={() => setActiveKpi("compliance")}
         >
-          Supplier Compliance % Scoring
+          Supplier Compliance % KPI
+        </button>
+        <button
+          type="button"
+          className={activeKpi === "co2" ? "active" : ""}
+          onClick={() => setActiveKpi("co2")}
+        >
+          CO&#x2082; Reduction Potential
+        </button>
+        <button
+          type="button"
+          className={activeKpi === "maturity" ? "active" : ""}
+          onClick={() => setActiveKpi("maturity")}
+        >
+          Supplier Maturity Score
+        </button>
+        <button
+          type="button"
+          className={activeKpi === "eclipse" ? "active" : ""}
+          onClick={() => setActiveKpi("eclipse")}
+        >
+          Eclipse Score
         </button>
       </nav>
 
       {activeKpi === "dot" && <DotKpiPage />}
       {activeKpi === "quality" && <QualityKpiPage />}
       {activeKpi === "compliance" && <ComplianceKpiPage />}
+      {activeKpi === "co2" && <SustainabilityKpiScoringPage kpiKey="co2ReductionPotential" />}
+      {activeKpi === "maturity" && <SustainabilityKpiScoringPage kpiKey="supplierMaturity" />}
+      {activeKpi === "eclipse" && <SustainabilityKpiScoringPage kpiKey="eclipse" />}
     </main>
   );
 }
