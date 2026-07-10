@@ -749,26 +749,22 @@ function QualityKpiPage() {
         <summary>How Quality KPI Earned Score Is Calculated</summary>
         <div className="formula-ribbon" aria-label="Supplier assessment formula summary">
           <div>
-            <span>1. Health Index</span>
-            <strong>
-              (Green x {numeric(config.greenWeight, 2)} + Yellow x{" "}
-              {numeric(config.yellowWeight, 2)} + Red x {numeric(config.redWeight, 2)})
-              / Valid Assessments
-            </strong>
-          </div>
-          <div>
-            <span>2. Percentile + Attainment</span>
-            <strong>
-              Percentile ranks peers; Attainment = (Health Index - Floor) / (Target - Floor)
-            </strong>
-          </div>
-          <div>
-            <span>3. Earned Score</span>
+            <span>1. Earned Score</span>
             <strong>
               {config.formulaMode === "strict"
-                ? `Max Score x Percentile x Attainment`
-                : `Max Score x Attainment x (70% + 30% x Percentile)`}
+                ? `Max Score × Percentile × Attainment`
+                : `Max Score × Attainment × (70% + 30% × Percentile)`}
             </strong>
+          </div>
+          <div>
+            <span>2. Attainment</span>
+            <strong>
+              (Health Index &minus; Critical Floor) / (Target &minus; Critical Floor), clamped 0&ndash;1
+            </strong>
+          </div>
+          <div>
+            <span>3. Percentile</span>
+            <strong>(N &minus; Rank) / (N &minus; 1). Rank 1 = best = 100th percentile.</strong>
           </div>
         </div>
         <div className="formula-callout">

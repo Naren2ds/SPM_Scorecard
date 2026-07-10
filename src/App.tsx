@@ -3,15 +3,23 @@ import ComplianceKpiPage from "./ComplianceKpiPage";
 import DotKpiPage from "./DotKpiPage";
 import QualityKpiPage from "./QualityKpiPage";
 import SustainabilityKpiScoringPage from "./SustainabilityKpiScoringPage";
+import SummaryPage from "./SummaryPage";
 
-type KpiTab = "dot" | "quality" | "compliance" | "co2" | "maturity" | "eclipse";
+type KpiTab = "summary" | "dot" | "quality" | "compliance" | "co2" | "maturity" | "eclipse";
 
 function App() {
-  const [activeKpi, setActiveKpi] = useState<KpiTab>("dot");
+  const [activeKpi, setActiveKpi] = useState<KpiTab>("summary");
 
   return (
     <main className="app-shell">
       <nav className="kpi-tabs" aria-label="Supplier KPI calculators">
+        <button
+          type="button"
+          className={activeKpi === "summary" ? "active" : ""}
+          onClick={() => setActiveKpi("summary")}
+        >
+          Scoring Guide
+        </button>
         <button
           type="button"
           className={activeKpi === "dot" ? "active" : ""}
@@ -56,6 +64,7 @@ function App() {
         </button>
       </nav>
 
+      {activeKpi === "summary" && <SummaryPage />}
       {activeKpi === "dot" && <DotKpiPage />}
       {activeKpi === "quality" && <QualityKpiPage />}
       {activeKpi === "compliance" && <ComplianceKpiPage />}

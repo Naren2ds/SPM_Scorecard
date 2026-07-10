@@ -507,6 +507,9 @@ function DotKpiPage() {
         <div>
           <p className="eyebrow">Delivery KPI Prototype</p>
           <h1>DOT Percentile Scoring</h1>
+          <p className="kpi-value-note">
+            Value = On-Time PO Lines / (Total Delivered PO Lines + 0.99 &times; X1&nbsp;Delayed&nbsp;&gt;30d + 0.10 &times; X2&nbsp;Early&nbsp;&gt;30d)
+          </p>
         </div>
         <div className="header-actions">
           <button type="button" onClick={() => setRows(DOT_WORKBOOK_ROWS)}>
@@ -718,32 +721,22 @@ function DotKpiPage() {
         <summary>How DOT Earned Score Is Calculated</summary>
         <div className="formula-ribbon" aria-label="DOT formula summary">
           <div>
-            <span>1. DOT Used</span>
+            <span>1. Earned Score</span>
             <strong>
-              On-Time PO Lines / (Total Delivered PO Lines + 0.99 x X1 + 0.10 x X2)
+              {config.formulaMode === "strict"
+                ? `Max Score × Percentile × Attainment`
+                : `Max Score × Attainment × (70% + 30% × Percentile)`}
             </strong>
           </div>
           <div>
-            <span>2. Percentile (Descending)</span>
+            <span>2. Attainment</span>
             <strong>
-              Percentile = (N &minus; Rank) / (N &minus; 1). Rank 1 = best = 100th percentile.
+              (DOT &minus; Critical Floor) / (Target &minus; Critical Floor), clamped 0&ndash;1
             </strong>
           </div>
           <div>
-            <span>3. Softer Stretch (default)</span>
-            <strong>Max Score &times; Attainment &times; (70% + 30% &times; Percentile)</strong>
-          </div>
-          <div>
-            <span>4. Strict Mode</span>
-            <strong>Max Score &times; Percentile &times; Attainment</strong>
-          </div>
-          <div>
-            <span>5. Earned Score ({config.formulaMode === "softStretch" ? "Softer Stretch" : "Strict"})</span>
-            <strong>
-              {config.formulaMode === "softStretch"
-                ? `${numeric(config.maxScore, 2)} × Attainment × (70% + 30% × Percentile)`
-                : `${numeric(config.maxScore, 2)} × Percentile × Attainment`}
-            </strong>
+            <span>3. Percentile</span>
+            <strong>(N &minus; Rank) / (N &minus; 1). Rank 1 = best = 100th percentile.</strong>
           </div>
         </div>
         <div className="formula-callout">
@@ -782,29 +775,29 @@ function DotKpiPage() {
           <div className="empty-state">Fix the configuration to calculate scores.</div>
         ) : (
           <div className="calculation-stack">
-            <section className="calculation-section">
-              <div className="calculation-heading">
+            <details className="calculation-section" open>
+              <summary className="calculation-heading level-summary">
                 <span className="level-badge">1</span>
                 <h3>Supplier Level Calculation</h3>
-              </div>
+              </summary>
               <SupplierResults rows={supplierScores} />
-            </section>
+            </details>
 
-            <section className="calculation-section">
-              <div className="calculation-heading">
+            <details className="calculation-section" open>
+              <summary className="calculation-heading level-summary">
                 <span className="level-badge">2</span>
                 <h3>Zone Level Rollup</h3>
-              </div>
+              </summary>
               <RollupResults rows={zoneRollup} label="Zone" />
-            </section>
+            </details>
 
-            <section className="calculation-section">
-              <div className="calculation-heading">
+            <details className="calculation-section" open>
+              <summary className="calculation-heading level-summary">
                 <span className="level-badge">3</span>
                 <h3>Parent Level Rollup</h3>
-              </div>
+              </summary>
               <RollupResults rows={parentRollup} label="Parent Supplier" />
-            </section>
+            </details>
           </div>
         )}
       </section>

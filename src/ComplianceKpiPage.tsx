@@ -452,6 +452,9 @@ function ComplianceKpiPage() {
         <div>
           <p className="eyebrow">Quality KPI Prototype</p>
           <h1>Supplier Compliance % Scoring</h1>
+          <p className="kpi-value-note">
+            Value = Completed Documents / Required Documents &mdash; or direct Compliance % if document counts are unavailable.
+          </p>
         </div>
         <div className="header-actions">
           <button type="button" onClick={() => setRows(workbookSample())}>
@@ -679,20 +682,22 @@ function ComplianceKpiPage() {
         <summary>How Supplier Compliance % Earned Score Is Calculated</summary>
         <div className="formula-ribbon" aria-label="Supplier compliance formula summary">
           <div>
-            <span>1. Compliance Used</span>
-            <strong>Completed Documents / Required Documents, otherwise Supplier Compliance %</strong>
-          </div>
-          <div>
-            <span>2. Percentile</span>
-            <strong>Percentile = (N - Rank) / (N - 1)</strong>
-          </div>
-          <div>
-            <span>3. Earned Score</span>
+            <span>1. Earned Score</span>
             <strong>
               {config.formulaMode === "strict"
-                ? "Max Score x Percentile x Attainment"
-                : "Max Score x Attainment x (70% + 30% x Percentile)"}
+                ? "Max Score × Percentile × Attainment"
+                : "Max Score × Attainment × (70% + 30% × Percentile)"}
             </strong>
+          </div>
+          <div>
+            <span>2. Attainment</span>
+            <strong>
+              (Compliance &minus; Critical Floor) / (Target &minus; Critical Floor), clamped 0&ndash;1
+            </strong>
+          </div>
+          <div>
+            <span>3. Percentile</span>
+            <strong>(N &minus; Rank) / (N &minus; 1). Rank 1 = best = 100th percentile.</strong>
           </div>
         </div>
         <div className="formula-callout">

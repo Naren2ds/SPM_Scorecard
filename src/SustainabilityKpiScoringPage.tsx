@@ -77,6 +77,7 @@ interface KpiPageMeta {
   title: string;
   eyebrow: string;
   definition?: string;
+  valueNote: string;
   inputValueKey: keyof SustainabilityInputRow;
   inputApplicabilityKey: keyof SustainabilityInputRow;
   inputFieldLabel: string;
@@ -92,6 +93,7 @@ const KPI_PAGE_META: Record<SustainabilityKpiKey, KpiPageMeta> = {
   co2ReductionPotential: {
     title: "CO\u2082 Reduction Potential KPI Scoring",
     eyebrow: "Sustainability KPI",
+    valueNote: "Value = Absolute tCO\u2082e reduction potential \u2265 0. Higher is better \u2014 not treated as emissions to minimise.",
     inputValueKey: "co2ReductionPotential",
     inputApplicabilityKey: "co2Applicability",
     inputFieldLabel: "CO\u2082 Reduction Potential",
@@ -114,6 +116,7 @@ const KPI_PAGE_META: Record<SustainabilityKpiKey, KpiPageMeta> = {
   supplierMaturity: {
     title: "Supplier Maturity Score KPI Scoring",
     eyebrow: "Sustainability KPI",
+    valueNote: "Value = 0\u20131 decimal \u00d7 100; 1\u2013100 used as-is; outside 0\u2013100 = Invalid Data. Higher is better.",
     inputValueKey: "supplierMaturityScore",
     inputApplicabilityKey: "supplierMaturityApplicability",
     inputFieldLabel: "Supplier Maturity Score",
@@ -138,6 +141,7 @@ const KPI_PAGE_META: Record<SustainabilityKpiKey, KpiPageMeta> = {
     eyebrow: "Sustainability Pillar",
     definition:
       "The Eclipse Score is the supplier\u2019s final sustainability performance index. It combines the three pillars (raw CA Score, raw Engagement Score, and raw Reporting Score). Displayed format in the table: 0.0%.",
+    valueNote: "Value = 0\u20131 decimal \u00d7 100; 1\u2013100 used as-is; outside 0\u2013100 = Invalid Data. Combines CA Score + Engagement + Reporting pillars.",
     inputValueKey: "eclipseScore",
     inputApplicabilityKey: "eclipseApplicability",
     inputFieldLabel: "Eclipse Score",
@@ -599,6 +603,7 @@ function SustainabilityKpiScoringPage({ kpiKey }: { kpiKey: SustainabilityKpiKey
           <div className="top-bar-left">
             <p className="eyebrow">{meta.eyebrow}</p>
             <h1>{meta.title}</h1>
+            <p className="kpi-value-note">{meta.valueNote}</p>
           </div>
           <div className="top-bar-right">
             <div className="header-actions">
@@ -845,38 +850,22 @@ function SustainabilityKpiScoringPage({ kpiKey }: { kpiKey: SustainabilityKpiKey
         <summary>How {kpiLabel} Earned Score Is Calculated</summary>
         <div className="formula-ribbon">
           <div>
-            <span>1. Normalize Value</span>
-            <strong>
-              {meta.isCo2
-                ? "Absolute value \u2265 0 (tCO\u2082e). No inversion. Higher is better."
-                : "0\u20131 decimal \u00d7 100. 1\u2013100 used as-is. Outside 0\u2013100 = Invalid Data. Higher is better."}
-            </strong>
-          </div>
-          <div>
-            <span>2. Percentile (Descending)</span>
-            <strong>Percentile = (N &minus; Rank) / (N &minus; 1). Rank 1 = best = 100th percentile.</strong>
-          </div>
-          <div>
-            <span>3. Attainment Factor</span>
-            <strong>
-              (Value &minus; Critical Floor) / (Target &minus; Critical Floor), capped 0&ndash;1.
-            </strong>
-          </div>
-          <div>
-            <span>4. Softer Stretch (default)</span>
-            <strong>Max Score &times; Attainment &times; (70% + 30% &times; Percentile)</strong>
-          </div>
-          <div>
-            <span>5. Strict Mode</span>
-            <strong>Max Score &times; Percentile &times; Attainment</strong>
-          </div>
-          <div>
-            <span>6. Current Formula</span>
+            <span>1. Earned Score</span>
             <strong>
               {config.formulaMode === "softStretch"
-                ? `${Number.isFinite(config.maxScore) ? config.maxScore.toFixed(2) : "?"} \u00d7 Attainment \u00d7 (70% + 30% \u00d7 Percentile)`
-                : `${Number.isFinite(config.maxScore) ? config.maxScore.toFixed(2) : "?"} \u00d7 Percentile \u00d7 Attainment`}
+                ? `Max Score × Attainment × (70% + 30% × Percentile)`
+                : `Max Score × Percentile × Attainment`}
             </strong>
+          </div>
+          <div>
+            <span>2. Attainment</span>
+            <strong>
+              (Value &minus; Critical Floor) / (Target &minus; Critical Floor), clamped 0&ndash;1
+            </strong>
+          </div>
+          <div>
+            <span>3. Percentile</span>
+            <strong>(N &minus; Rank) / (N &minus; 1). Rank 1 = best = 100th percentile.</strong>
           </div>
         </div>
         <div className="formula-callout">

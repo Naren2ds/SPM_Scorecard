@@ -358,61 +358,48 @@ const scoreNarrative = (
   criticalFloor: number,
   target: number,
   rankNote: PercentileRank["note"],
+  percentile: number,
+  attainmentFactor: number,
+  earnedScore: number,
+  maxScore: number,
+  formulaMode: FormulaMode,
 ) => {
   const messages: string[] = [];
 
-  if (rankNote === "single") {
-    messages.push("Single observation: percentile set to 100% by rule.");
-  }
+  const formulaMessage =
+    formulaMode === "softStretch"
+      ? `Earned Score = ${maxScore.toFixed(2)} \u00d7 ${attainmentFactor.toFixed(4)} \u00d7 (70% + 30% \u00d7 ${(percentile * 100).toFixed(2)}%) = ${earnedScore.toFixed(2)}.`
+      : `Earned Score = ${maxScore.toFixed(2)} \u00d7 ${(percentile * 100).toFixed(2)}% \u00d7 ${attainmentFactor.toFixed(4)} = ${earnedScore.toFixed(2)}.`;
 
-  if (rankNote === "noVariance") {
-    messages.push("No variance: all suppliers have same DOT value.");
-  }
+  if (rankNote === "single") messages.push("Single observation: percentile set to 100% by rule.");
+  if (rankNote === "noVariance") messages.push("No variance: all suppliers have same DOT value.");
 
   if (dot === 0) {
-    messages.push(
-      "Zero DOT: supplier is applicable, included in scoring, and earned score is 0.",
-    );
-    return {
-      status: "Zero DOT",
-      explanation: messages.join(" "),
-    };
+    messages.push("Zero DOT: supplier is applicable, included in scoring, and earned score is 0.");
+    messages.push(formulaMessage);
+    return { status: "Zero DOT", explanation: messages.join(" ") };
   }
 
-  if (dot <= criticalFloor) {
-    messages.push("Below critical floor: DOT is too low, earned score set to 0.");
-    return {
-      status: "Below critical floor",
-      explanation: messages.join(" "),
-    };
+  if (dot <= criticalFloor || attainmentFactor === 0) {
+    messages.push(`Below critical floor: DOT ${(dot * 100).toFixed(2)}% \u2264 floor ${(criticalFloor * 100).toFixed(2)}%. Attainment = 0, earned score = 0.`);
+    return { status: "Below critical floor", explanation: messages.join(" ") };
   }
 
   if (dot >= target) {
-    messages.push("Valid score: DOT is above target and percentile-adjusted.");
+    messages.push(`Valid score: DOT ${(dot * 100).toFixed(2)}% is above target ${(target * 100).toFixed(2)}%. Attainment = 1.0000.`);
   } else {
-    messages.push(
-      "Valid score: DOT is between the critical floor and target, so attainment is proportional.",
-    );
+    messages.push(`Valid score: DOT ${(dot * 100).toFixed(2)}% is between floor ${(criticalFloor * 100).toFixed(2)}% and target ${(target * 100).toFixed(2)}%. Attainment = ${attainmentFactor.toFixed(4)}.`);
   }
 
-  if (rankNote === "single") {
-    return {
-      status: "Single observation",
-      explanation: messages.join(" "),
-    };
+  if (formulaMode === "softStretch" && attainmentFactor > 0) {
+    messages.push("Softer stretch: 70% of attainment score is protected, 30% is differentiated by percentile.");
   }
 
-  if (rankNote === "noVariance") {
-    return {
-      status: "No variance",
-      explanation: messages.join(" "),
-    };
-  }
+  messages.push(formulaMessage);
 
-  return {
-    status: "Valid score",
-    explanation: messages.join(" "),
-  };
+  if (rankNote === "single") return { status: "Single observation", explanation: messages.join(" ") };
+  if (rankNote === "noVariance") return { status: "No variance", explanation: messages.join(" ") };
+  return { status: "Valid score", explanation: messages.join(" ") };
 };
 
 export function scoreSupplierRows(
@@ -491,8 +478,18 @@ export function scoreSupplierRows(
       percentile === null
         ? null
         : calculateEarnedScore(config.maxScore, percentile, attainmentFactor, config.formulaMode);
-    const narrative = rank
-      ? scoreNarrative(row.normalizedDot, config.criticalFloor, config.target, rank.note)
+    const narrative = rank && percentile !== null && earnedScore !== null
+      ? scoreNarrative(
+          row.normalizedDot,
+          config.criticalFloor,
+          config.target,
+          rank.note,
+          percentile,
+          attainmentFactor,
+          earnedScore,
+          config.maxScore,
+          config.formulaMode,
+        )
       : {
           status: "Invalid DOT",
           explanation: "Unable to calculate percentile for this row.",
@@ -712,12 +709,17 @@ const scoreRollups = (
       percentile === null
         ? null
         : calculateEarnedScore(config.maxScore, percentile, attainmentFactor, config.formulaMode);
-    const narrative = rank
+    const narrative = rank && percentile !== null && earnedScore !== null
       ? scoreNarrative(
           seed.normalizedDot,
           config.criticalFloor,
           config.target,
           rank.note,
+          percentile,
+          attainmentFactor,
+          earnedScore,
+          config.maxScore,
+          config.formulaMode,
         )
       : {
           status: "Invalid DOT",
