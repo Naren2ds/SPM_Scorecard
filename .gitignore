@@ -5,6 +5,8 @@ dist
 *.tsbuildinfo
 vite-dev.*.log
 .env
+backend/.env
+backend/data/raw/*.csv
 DOT_KPI.xlsx
 Quality_KPI.xlsx
 Sustainability_KPI_v1.xlsx
