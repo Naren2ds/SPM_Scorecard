@@ -13,3 +13,7 @@ Sustainability_KPI_v1.xlsx
 Sustainability_KPI.xlsx
 noncommercia_proc_petresincostplatform_naren 
 UI
+
+__pycache__/
+*.pyc
+backend/scripts/backend/data/raw/*.csv
